@@ -1,12 +1,13 @@
 # Dokument chyb – AI verze CarRentalVSB
 
 Všechny chyby, které jsme v AI verzi aplikace (vygenerované z UML diagramů) našli – od verze BETA po
-akceptační testy verze 2.1. Každá je zapsaná jako GitHub issue.
+akceptační testy verze 2.1 a jejich opravu ve verzi 2.1.1. Každá je zapsaná jako GitHub issue.
 
 | Stav | Počet |
 |---|---|
-| Opraveno (verze 1.0 – 1.1) | 5 |
-| Otevřené (nalezeno při akceptačních testech verze 2.1) | 2 |
+| Opraveno ve verzích 1.0 – 1.1 (nalezeno proklikáním a testy API) | 5 |
+| Opraveno ve verzi 2.1.1 (nalezeno při akceptačních testech verze 2.1) | 2 |
+| Otevřené | 0 |
 | **Celkem** | **7** |
 
 ## Přehled
@@ -18,10 +19,10 @@ akceptační testy verze 2.1. Každá je zapsaná jako GitHub issue.
 | [#10](https://github.com/DavidMagyarics/CarRentalVSB/issues/10) | Formulář přijal platební kartu s prošlou platností (01/20) | Proklikání rezervace | Pravidla pro údaje karty | Kontrola měsíce a roku platnosti | ✓ opraveno ve **v1.0.1** |
 | [#11](https://github.com/DavidMagyarics/CarRentalVSB/issues/11) | Hodinová cena mohla být vyšší než denní (5 000 Kč/h, 100 Kč/den) | Test API | Vztah cen {hodinová ≤ denní} | Validace cen (422) | ✓ opraveno ve **v1.0.2** |
 | [#12](https://github.com/DavidMagyarics/CarRentalVSB/issues/12) | V české aplikaci byly anglické popisky (Manual, Petrol, Hatchback) | Proklikání nabídky aut | Jednotný jazyk UI | České popisky | ✓ opraveno ve **v1.1** |
-| [#21](https://github.com/DavidMagyarics/CarRentalVSB/issues/21) | Chybová hláška odmítnuté akce s rezervací hned zmizí | Akceptační test **UC8-K3** | – (chyba implementace) | navrženo: hlášku po obnovení seznamu nemazat | ✗ **otevřeno** |
-| [#22](https://github.com/DavidMagyarics/CarRentalVSB/issues/22) | Nevrácené auto jde po skončení termínu znovu rezervovat | Rozbor stavu COMPLETED, ověřeno testem API | Pozdní vrácení auta (stav „po termínu“) | navrženo: stav OVERDUE, auto blokované do vrácení | ✗ **otevřeno** |
+| [#21](https://github.com/DavidMagyarics/CarRentalVSB/issues/21) | Chybová hláška odmítnuté akce s rezervací hned zmizí | Akceptační test **UC8-K3** | – (chyba implementace) | Hláška se ukáže až po obnovení seznamu, takže zůstane vidět | ✓ opraveno ve **v2.1.1** |
+| [#22](https://github.com/DavidMagyarics/CarRentalVSB/issues/22) | Nevrácené auto jde po skončení termínu znovu rezervovat | Rozbor stavu COMPLETED, ověřeno testem API | Pozdní vrácení auta (stav „po termínu“) | Stav „Potvrzena · po termínu“, auto blokované do vrácení; nová kritéria UC4a-K4, UC4a-K5, UC10-K3 | ✓ opraveno ve **v2.1.1** |
 
-## Otevřené chyby
+## Chyby nalezené akceptačními testy (opraveno ve v2.1.1)
 
 ### #21 – Chybová hláška odmítnuté akce zmizí
 
@@ -34,6 +35,8 @@ akceptační testy verze 2.1. Každá je zapsaná jako GitHub issue.
   `frontend/src/pages/ReservationsPages.tsx`).
 - **Dopad:** střední – data jsou v pořádku, ale admin ani zákazník nevědí, proč akce neprošla.
   Týká se všech akcí na stránkách *Moje rezervace* a *Všechny rezervace*.
+- **Oprava (v2.1.1):** po každé akci se nejdřív obnoví seznam a teprve potom se ukáže výsledek, takže
+  chybová hláška zůstane vidět. Test UC8-K3 už není označený jako známá chyba a prochází.
 
 ### #22 – Nevrácené auto jde po termínu znovu rezervovat
 
@@ -45,6 +48,10 @@ akceptační testy verze 2.1. Každá je zapsaná jako GitHub issue.
   rezervace se vytvoří (201).
 - **Dopad:** vysoký – auto, které není na pobočce, se dá půjčit dalšímu zákazníkovi.
 - **Příčina:** případy užití ani stavové diagramy pozdní vrácení neřeší, AI ho proto nemodelovala.
+- **Oprava (v2.1.1):** potvrzená rezervace, jejíž termín skončil a auto není vrácené, je ve stavu
+  „Potvrzena · po termínu“ (podstav CONFIRMED, podobně jako „probíhá“). Blokuje auto, dokud ho admin
+  neoznačí jako vrácené; v seznamu *Všechny rezervace* je řádek zvýrazněný. Ověřují to nová kritéria
+  UC4a-K4, UC4a-K5 a UC10-K3 a backendové testy.
 
 ## Známá omezení (ne chyby)
 
