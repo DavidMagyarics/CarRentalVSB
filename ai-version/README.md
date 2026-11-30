@@ -111,6 +111,13 @@ Without `SMTP_HOST`, `LoggingNotificationService` is used and the notification i
 written to the backend log. For a local (non-Docker) backend the same variables go into
 `app\backend\.env`.
 
+## Acceptance tests and bugs
+
+- [`acceptance-tests/`](acceptance-tests/README.md) – acceptance criteria of all 12 use cases, a scenario for each and an
+  automated Playwright test that checks it; the latest result is in
+  [`acceptance-tests/ACCEPTANCE-REPORT.md`](acceptance-tests/ACCEPTANCE-REPORT.md).
+- [`docs/BUGS.md`](docs/BUGS.md) – every bug found in this version, fixed and open.
+
 ## REST API
 
 | Method | Path | Use case | Responses |
