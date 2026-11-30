@@ -151,6 +151,8 @@ input[type='radio'] { accent-color: #4fa82f; }
 .badge-confirmed { background: var(--green-soft); color: var(--green-text); }
 .badge-cancelled { background: #eef0ee; color: #6b746e; }
 .badge-completed { background: var(--black); color: var(--green); }
+.badge-overdue { background: #fde2dc; color: #a12a12; }
+tr.row-overdue td { background: #fff4f1; }
 
 .table-wrap { overflow-x: auto; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
 table { border-collapse: collapse; width: 100%; font-size: 0.925rem; }

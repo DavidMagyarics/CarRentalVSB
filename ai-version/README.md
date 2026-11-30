@@ -21,6 +21,7 @@ by hand through pull requests (see the repository's network graph and tags):
 | 1.1 | Czech labels for car category, transmission and fuel (#12) |
 | 2.0 | New features: returning a car (COMPLETED state), car categories managed by the admin, recording payments |
 | 2.1 | New look (light green and black) and real car photos taken over from the hand-written version |
+| 2.1.1 | Fixes of the bugs found by the acceptance tests: a refused action keeps its error message (#21), an overdue car that was not returned stays blocked (#22) |
 
 ### New in 2.0
 
@@ -154,10 +155,10 @@ from the sequence diagrams.
 | `class-system.puml` | `AuthService` → `backend/app/services/auth_service.py`; `ReservationService` → `services/reservation_service.py`; `FleetService` → `services/fleet_service.py`; `NotificationService` / `EmailNotificationService` / `LoggingNotificationService` → `services/notification.py`; `User`, `Reservation`, `Car`, `Branch` → `backend/app/models.py`; `ReservationForm` → `frontend/src/components/ReservationForm.tsx`; `SupportWidget` → `frontend/src/components/SupportWidget.tsx` |
 | `er-current.puml` | SQLAlchemy tables `branch`, `car`, `user`, `reservation` in `models.py` (FKs, `ON DELETE CASCADE` car → reservation) |
 | `pattern-state.puml` | `backend/app/states.py`: abstract `ReservationState`, `DraftState`, `ConfirmedState`, `CancelledState`; `Reservation.set_state/confirm/cancel/blocks_car` in `models.py` delegate to the state. `BLOCKING_STATUSES` (derived from `blocks_car()`) drives the availability query |
-| `state-reservation.puml` | Same state classes; "Before pickup / Rental started" sub-states computed from the current time (`rental_started`), not stored |
+| `state-reservation.puml` | Same state classes; "Before pickup / Rental started" sub-states computed from the current time (`rental_started`), not stored. Since 2.1.1 also "Overdue" (`overdue`): the period is over but the car was not returned - it keeps blocking the car (#22) |
 | `state-reservation-form.puml` | `frontend/src/state/reservationForm.ts` – pure reducer with phases `empty / invalid / checking / available / unavailable / submitting / done`, 300 ms delayed availability check in `ReservationForm.tsx` |
 | `activity-*/sequence-*` | One service method per use case; every alt/error branch maps to an HTTP status (see table above) and is covered by tests in `backend/tests/` |
-| `activity/sequence-check-availability` | `ReservationService.is_car_available` – one query: CONFIRMED reservations of the car with `start < requested end AND end > requested start` |
+| `activity/sequence-check-availability` | `ReservationService.is_car_available` – one query: CONFIRMED reservations of the car with `start < requested end AND (end > requested start OR end <= now)` – the last part keeps an overdue, not yet returned car blocked (#22) |
 | `activity/sequence-send-notification` | `create_notification_service()` picks the implementation once at startup (`SMTP_HOST`); SMTP failure is logged and returns `False`, the reservation stays CONFIRMED |
 | `activity/sequence-contact-support` | `SupportWidget` – bottom-right button, `tel:` / `mailto:` links, no backend call |
 | `context.puml`, `container.puml` | SPA → REST API (fetch, `frontend/src/api/client.ts`) → SQLAlchemy → SQLite; NotificationService as boundary |

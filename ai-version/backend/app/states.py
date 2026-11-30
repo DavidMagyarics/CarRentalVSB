@@ -10,9 +10,9 @@ objects loaded from the database behave exactly like freshly created ones.
 
 The guards from the diagrams are passed in by the caller (ReservationService):
 * ``car_available`` - result of UC4a for DraftState.confirm()
-* ``now``           - current time, used for the "Before pickup" / "Rental started"
-                      sub-states of CONFIRMED (they are not stored, they follow
-                      from the current time).
+* ``now``           - current time, used for the "Before pickup" / "Rental started" /
+                      "Overdue" sub-states of CONFIRMED (they are not stored, they
+                      follow from the current time).
 """
 
 from __future__ import annotations
@@ -91,7 +91,9 @@ class DraftState(ReservationState):
 
 
 class ConfirmedState(ReservationState):
-    """CONFIRMED - blocks the car for [start_date, end_date)."""
+    """CONFIRMED - blocks the car for [start_date, end_date). When end_date has passed
+    and the car was not returned yet ("Overdue"), it keeps blocking the car until the
+    admin marks it as returned (complete -> COMPLETED)."""
 
     status = ReservationStatus.CONFIRMED
 
@@ -112,6 +114,11 @@ class ConfirmedState(ReservationState):
         """Sub-state of CONFIRMED: "Before pickup" (False) vs "Rental started" (True)."""
         now = now or datetime.now()
         return now >= self.context.start_date
+
+    def overdue(self, now: datetime | None = None) -> bool:
+        """Sub-state of CONFIRMED: the rental is over but the car is not back yet."""
+        now = now or datetime.now()
+        return now >= self.context.end_date
 
     @classmethod
     def blocks_car(cls) -> bool:

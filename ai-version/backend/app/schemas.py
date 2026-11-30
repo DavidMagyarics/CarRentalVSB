@@ -157,6 +157,7 @@ class ReservationOut(BaseModel):
     payment_method: str
     created_at: datetime
     rental_started: bool
+    overdue: bool = False  # CONFIRMED, rental period over, car not returned yet
     paid_at: datetime | None = None  # version 2.0 - when the admin recorded the payment
     car: CarSummary
     user: UserOut

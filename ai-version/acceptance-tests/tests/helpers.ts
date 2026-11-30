@@ -112,6 +112,16 @@ export function moveStartToPast(reservationId: number) {
   db.close();
 }
 
+/** Test fixture for bug #22 "the car was not returned": the whole rental period is in the past. */
+export function movePeriodToPast(reservationId: number) {
+  const toDb = (d: Date) => `${local(d).replace('T', ' ')}:00`;
+  const start = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+  const end = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const db = new DatabaseSync(DB_FILE);
+  db.prepare('UPDATE reservation SET start_date = ?, end_date = ? WHERE id = ?').run(toDb(start), toDb(end), reservationId);
+  db.close();
+}
+
 // --- pages -----------------------------------------------------------------------------------
 /** Opens the app already logged in with the given token (what the login form stores). */
 export async function openAs(page: Page, token: string | null, url = '/') {

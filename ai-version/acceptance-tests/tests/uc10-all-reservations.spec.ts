@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, api, criterion, login, newCar, newCustomer, openAs, reserve, useCase, weekday } from './helpers';
+import {
+  ADMIN, api, confirm, criterion, login, movePeriodToPast, newCar, newCustomer, openAs, reserve, useCase, weekday,
+} from './helpers';
 
 test.describe(useCase('UC10'), () => {
   test(criterion('UC10-K1'), async ({ page }) => {
@@ -23,5 +25,17 @@ test.describe(useCase('UC10'), () => {
     await expect(page).toHaveURL(/\/$/);
     const { status } = await api('/reservations/', { token: customer.token });
     expect(status).toBe(403);
+  });
+
+  test(criterion('UC10-K3'), async ({ page }) => {
+    const [car, customer] = await Promise.all([newCar(), newCustomer()]);
+    const r = await reserve(customer.token, car.id, weekday(9, 1, 9), weekday(9, 1, 12));
+    await confirm(r.id);
+    movePeriodToPast(r.id);
+    await openAs(page, await login(ADMIN.email, ADMIN.password), '/admin/reservations');
+    const row = page.locator('tr', { hasText: car.model });
+    await expect(row.locator('.badge')).toHaveText('Potvrzena · po termínu');
+    await expect(row).toHaveClass(/row-overdue/);
+    await expect(row.getByRole('button', { name: 'Auto vráceno' })).toBeVisible();
   });
 });

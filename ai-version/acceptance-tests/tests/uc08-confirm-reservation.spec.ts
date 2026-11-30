@@ -28,10 +28,8 @@ test.describe(useCase('UC8'), () => {
     expect(status).toBe(403);
   });
 
-  test(criterion('UC8-K3'), { annotation: { type: 'bug', description: '#21' } }, async ({ page }) => {
-    // Known bug #21: the server refuses (409) but the message disappears at once. Remove
-    // test.fail() once it is fixed - the test then reports that it unexpectedly passed.
-    test.fail();
+  test(criterion('UC8-K3'), async ({ page }) => {
+    // Found bug #21 (the message disappeared at once), fixed in 2.1.1.
     const [car, first, second] = await Promise.all([newCar(), newCustomer(), newCustomer()]);
     await reserve(first.token, car.id, weekday(6, 2, 9), weekday(6, 2, 12));
     await reserve(second.token, car.id, weekday(6, 2, 10), weekday(6, 2, 11));

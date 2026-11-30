@@ -1,8 +1,8 @@
 # Akceptační protokol – CarRentalVSB (AI verze)
 
-Automaticky vygenerováno z běhu akceptačních testů (`npm test` a `npm run report` ve složce `ai-version/acceptance-tests`), 30. 11. 2026 9:38:05.
+Automaticky vygenerováno z běhu akceptačních testů (`npm test` a `npm run report` ve složce `ai-version/acceptance-tests`), 30. 11. 2026 10:01:21.
 
-**Splněno 43 z 44 kritérií** (✓ splněno, ✗ nesplněno).
+**Splněno 47 z 47 kritérií** (✓ splněno, ✗ nesplněno).
 
 | Případ užití | Kritérií | ✓ | ✗ |
 |---|---|---|---|
@@ -10,14 +10,14 @@ Automaticky vygenerováno z běhu akceptačních testů (`npm test` a `npm run r
 | UC2 Přihlášení | 4 | 4 | 0 |
 | UC3 Prohlížení a filtrování aut | 5 | 5 | 0 |
 | UC4 Vytvoření rezervace | 6 | 6 | 0 |
-| UC4a Kontrola dostupnosti | 3 | 3 | 0 |
+| UC4a Kontrola dostupnosti | 5 | 5 | 0 |
 | UC5 Zrušení rezervace | 5 | 5 | 0 |
 | UC6 Moje rezervace | 3 | 3 | 0 |
 | UC7 Kontakt na podporu | 2 | 2 | 0 |
-| UC8 Potvrzení rezervace (admin) | 4 | 3 | 1 |
+| UC8 Potvrzení rezervace (admin) | 4 | 4 | 0 |
 | UC8a Odeslání notifikace | 1 | 1 | 0 |
 | UC9 Správa vozového parku (admin) | 5 | 5 | 0 |
-| UC10 Všechny rezervace (admin) | 2 | 2 | 0 |
+| UC10 Všechny rezervace (admin) | 3 | 3 | 0 |
 
 ## UC1 – Registrace
 
@@ -65,6 +65,8 @@ Automaticky vygenerováno z běhu akceptačních testů (`npm test` a `npm run r
 | ✓ | **UC4a-K1** Termín překrývající potvrzenou rezervaci je obsazený a nejde odeslat | Auto má potvrzenou rezervaci v pondělí 9–17 → Jiný zákazník zadá pondělí 10–12 stejného auta → Zobrazí se, že auto je v termínu obsazené, odeslat nejde |  |
 | ✓ | **UC4a-K2** Rezervace čekající na schválení termín neblokuje | Auto má jen nepotvrzenou rezervaci (DRAFT) v pondělí 9–17 → Jiný zákazník zadá stejný termín → Termín je dostupný |  |
 | ✓ | **UC4a-K3** Navazující termín je dostupný | Auto má potvrzenou rezervaci pondělí 9–12 → Jiný zákazník zadá pondělí 12–15 → Termín je dostupný |  |
+| ✓ | **UC4a-K4** Auto, které po skončení půjčení ještě nebylo vráceno, nejde rezervovat | Potvrzená rezervace auta už skončila, ale admin auto neoznačil jako vrácené → Jiný zákazník zadá termín v dalším týdnu → Zobrazí se, že auto je obsazené, odeslat nejde |  |
+| ✓ | **UC4a-K5** Po označení auta jako vráceného je auto znovu dostupné | Admin u půjčení po termínu klikne na Auto vráceno → Jiný zákazník zadá termín v dalším týdnu → Termín je dostupný |  |
 
 ## UC5 – Zrušení rezervace
 
@@ -97,7 +99,7 @@ Automaticky vygenerováno z běhu akceptačních testů (`npm test` a `npm run r
 |---|---|---|---|
 | ✓ | **UC8-K1** Admin potvrdí čekající rezervaci a zákazník ji vidí jako potvrzenou | Zákazník vytvoří rezervaci → Admin ve Všechny rezervace klikne Potvrdit → Stav je Potvrzena u admina i v Moje rezervace zákazníka |  |
 | ✓ | **UC8-K2** Zákazník rezervaci potvrdit nemůže | Zákazník v Moje rezervace nemá tlačítko Potvrdit → Požadavek zákazníka na potvrzení server odmítne (403) |  |
-| ✗ | **UC8-K3** Když je termín mezitím potvrzený jiné rezervaci, potvrzení se odmítne | Dva zákazníci mají čekající rezervace na stejný termín a auto → Admin potvrdí první → Při potvrzení druhé se zobrazí chyba a zůstane Čeká na schválení | známá chyba [#21](https://github.com/DavidMagyarics/CarRentalVSB/issues/21) |
+| ✓ | **UC8-K3** Když je termín mezitím potvrzený jiné rezervaci, potvrzení se odmítne | Dva zákazníci mají čekající rezervace na stejný termín a auto → Admin potvrdí první → Při potvrzení druhé se zobrazí chyba a zůstane Čeká na schválení |  |
 | ✓ | **UC8-K4** Již potvrzenou rezervaci nejde potvrdit znovu | Rezervace je potvrzená → U admina už nemá tlačítko Potvrdit → Server druhé potvrzení odmítne (409) |  |
 
 ## UC8a – Odeslání notifikace
@@ -122,3 +124,4 @@ Automaticky vygenerováno z běhu akceptačních testů (`npm test` a `npm run r
 |---|---|---|---|
 | ✓ | **UC10-K1** Admin vidí rezervace všech zákazníků i s jejich jménem a e-mailem | Dva různí zákazníci mají rezervace → Admin otevře Všechny rezervace → Vidí obě rezervace se jménem a e-mailem zákazníka |  |
 | ✓ | **UC10-K2** Zákazník se na Všechny rezervace nedostane | Zákazník nevidí záložku Všechny rezervace → Adresa /admin/reservations ho vrátí na úvodní stránku → Server seznam všech rezervací zákazníkovi odmítne (403) |  |
+| ✓ | **UC10-K3** Půjčení po termínu je v seznamu výrazně označené, aby admin věděl, že auto chybí | Potvrzená rezervace skončila a auto nebylo vráceno → Admin otevře Všechny rezervace → Rezervace má stav Potvrzena · po termínu a tlačítko Auto vráceno |  |

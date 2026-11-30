@@ -6,7 +6,7 @@ import math
 from datetime import datetime, time, timedelta
 from typing import Callable
 
-from sqlalchemy import exists, select
+from sqlalchemy import exists, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from ..errors import (
@@ -113,13 +113,15 @@ class ReservationService:
     # --- UC4a ---------------------------------------------------------------
     def is_car_available(self, car_id: int, start: datetime, end: datetime) -> bool:
         """Only reservations whose state blocks the car (CONFIRMED) are checked.
-        Overlap: existing start < requested end and existing end > requested start."""
+        Overlap: existing start < requested end and existing end > requested start.
+        An overdue rental (end already passed, car not returned yet) blocks the car
+        from its start until the admin marks the car as returned."""
         start, end = normalize(start), normalize(end)
         overlapping = exists().where(
             Reservation.car_id == car_id,
             Reservation.status.in_(BLOCKING_STATUSES),
             Reservation.start_date < end,
-            Reservation.end_date > start,
+            or_(Reservation.end_date > start, Reservation.end_date <= self.clock()),
         )
         return not self.db.scalar(select(overlapping))
 
