@@ -71,7 +71,11 @@
         { "id": "UC4a-K2", "title": "Rezervace čekající na schválení termín neblokuje",
           "scenario": ["Auto má jen nepotvrzenou rezervaci (DRAFT) v pondělí 9–17", "Jiný zákazník zadá stejný termín", "Termín je dostupný"] },
         { "id": "UC4a-K3", "title": "Navazující termín je dostupný",
-          "scenario": ["Auto má potvrzenou rezervaci pondělí 9–12", "Jiný zákazník zadá pondělí 12–15", "Termín je dostupný"] }
+          "scenario": ["Auto má potvrzenou rezervaci pondělí 9–12", "Jiný zákazník zadá pondělí 12–15", "Termín je dostupný"] },
+        { "id": "UC4a-K4", "title": "Auto, které po skončení půjčení ještě nebylo vráceno, nejde rezervovat",
+          "scenario": ["Potvrzená rezervace auta už skončila, ale admin auto neoznačil jako vrácené", "Jiný zákazník zadá termín v dalším týdnu", "Zobrazí se, že auto je obsazené, odeslat nejde"] },
+        { "id": "UC4a-K5", "title": "Po označení auta jako vráceného je auto znovu dostupné",
+          "scenario": ["Admin u půjčení po termínu klikne na Auto vráceno", "Jiný zákazník zadá termín v dalším týdnu", "Termín je dostupný"] }
       ]
     },
     {
@@ -157,7 +161,9 @@
         { "id": "UC10-K1", "title": "Admin vidí rezervace všech zákazníků i s jejich jménem a e-mailem",
           "scenario": ["Dva různí zákazníci mají rezervace", "Admin otevře Všechny rezervace", "Vidí obě rezervace se jménem a e-mailem zákazníka"] },
         { "id": "UC10-K2", "title": "Zákazník se na Všechny rezervace nedostane",
-          "scenario": ["Zákazník nevidí záložku Všechny rezervace", "Adresa /admin/reservations ho vrátí na úvodní stránku", "Server seznam všech rezervací zákazníkovi odmítne (403)"] }
+          "scenario": ["Zákazník nevidí záložku Všechny rezervace", "Adresa /admin/reservations ho vrátí na úvodní stránku", "Server seznam všech rezervací zákazníkovi odmítne (403)"] },
+        { "id": "UC10-K3", "title": "Půjčení po termínu je v seznamu výrazně označené, aby admin věděl, že auto chybí",
+          "scenario": ["Potvrzená rezervace skončila a auto nebylo vráceno", "Admin otevře Všechny rezervace", "Rezervace má stav Potvrzena · po termínu a tlačítko Auto vráceno"] }
       ]
     }
   ]
