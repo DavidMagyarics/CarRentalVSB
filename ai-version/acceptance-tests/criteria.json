@@ -1,0 +1,164 @@
+{
+  "useCases": [
+    {
+      "id": "UC1",
+      "name": "Registrace",
+      "criteria": [
+        { "id": "UC1-K1", "title": "Nový zákazník se zaregistruje jménem, e-mailem a heslem a je hned přihlášený",
+          "scenario": ["Otevři stránku Vytvořit účet", "Vyplň jméno, nový e-mail a heslo (6+ znaků)", "Klikni na Zaregistrovat se", "V hlavičce je jméno zákazníka a tlačítko Odhlásit"] },
+        { "id": "UC1-K2", "title": "Nový účet má roli zákazník (vidí Moje rezervace, nevidí admin záložky)",
+          "scenario": ["Zaregistruj nový účet", "V hlavičce je záložka Moje rezervace", "Záložky Všechny rezervace a Vozový park chybí"] },
+        { "id": "UC1-K3", "title": "Registrace s už použitým e-mailem je odmítnuta srozumitelnou hláškou",
+          "scenario": ["Zaregistruj účet s e-mailem X", "Odhlas se a zkus znovu registraci s e-mailem X", "Zobrazí se chyba, že e-mail už je zaregistrovaný, uživatel zůstane nepřihlášený"] },
+        { "id": "UC1-K4", "title": "Heslo kratší než 6 znaků nejde použít",
+          "scenario": ["Vyplň registraci s heslem 123", "Odešli formulář", "Účet nevznikne, uživatel zůstane nepřihlášený"] }
+      ]
+    },
+    {
+      "id": "UC2",
+      "name": "Přihlášení",
+      "criteria": [
+        { "id": "UC2-K1", "title": "Zákazník se přihlásí správným e-mailem a heslem",
+          "scenario": ["Otevři Přihlásit", "Zadej customer@carrental.cz / customer123", "V hlavičce je jméno Jan Novák"] },
+        { "id": "UC2-K2", "title": "Špatné heslo je odmítnuto a uživatel zůstane nepřihlášený",
+          "scenario": ["Zadej customer@carrental.cz / spatneheslo", "Zobrazí se hláška o nesprávném e-mailu nebo heslu", "V hlavičce zůstane Přihlásit"] },
+        { "id": "UC2-K3", "title": "Admin se přihlásí stejným formulářem a vidí administrátorské záložky",
+          "scenario": ["Zadej admin@carrental.cz / admin123", "V hlavičce jsou záložky Všechny rezervace a Vozový park"] },
+        { "id": "UC2-K4", "title": "Po odhlášení zmizí jméno i chráněné záložky",
+          "scenario": ["Přihlas se jako zákazník", "Klikni na Odhlásit", "V hlavičce je znovu Přihlásit a chybí Moje rezervace"] }
+      ]
+    },
+    {
+      "id": "UC3",
+      "name": "Prohlížení a filtrování aut",
+      "criteria": [
+        { "id": "UC3-K1", "title": "Bez přihlášení je vidět nabídka aut s fotkou, pobočkou a cenou za den i hodinu",
+          "scenario": ["Otevři úvodní stránku bez přihlášení", "Zobrazí se karty aut", "Každá karta má fotku, pobočku, cenu / den a cenu / hod"] },
+        { "id": "UC3-K2", "title": "Filtr kategorie zobrazí jen auta zvolené kategorie",
+          "scenario": ["Vyber Kategorie = SUV", "Všechny zobrazené karty mají štítek SUV"] },
+        { "id": "UC3-K3", "title": "Filtr ceny za den zobrazí jen auta v zadaném rozsahu",
+          "scenario": ["Zadej Cena/den od 1000 a do 1500", "Všechna zobrazená auta mají cenu za den mezi 1 000 a 1 500 Kč"] },
+        { "id": "UC3-K4", "title": "Filtr pobočky zobrazí jen auta dané pobočky",
+          "scenario": ["Vyber Pobočka = Praha – Letiště", "Všechny zobrazené karty patří pobočce Praha – Letiště"] },
+        { "id": "UC3-K5", "title": "Když filtrům nic neodpovídá, zobrazí se informativní hláška",
+          "scenario": ["Zadej Cena/den od 99999", "Nezobrazí se žádné auto", "Zobrazí se hláška Žádná auta neodpovídají zvoleným filtrům"] }
+      ]
+    },
+    {
+      "id": "UC4",
+      "name": "Vytvoření rezervace",
+      "criteria": [
+        { "id": "UC4-K1", "title": "Nepřihlášený je po kliknutí na Rezervovat poslán na přihlášení a pak se otevře formulář",
+          "scenario": ["Bez přihlášení klikni u auta na Rezervovat", "Otevře se přihlášení s výzvou k přihlášení", "Po přihlášení se otevře formulář rezervace pro stejné auto"] },
+        { "id": "UC4-K2", "title": "Termín mimo otevírací dobu (víkend) nejde odeslat",
+          "scenario": ["V rezervaci zadej vyzvednutí v sobotu", "Zobrazí se chyba o otevírací době Po–Pá 8–20", "Tlačítko Odeslat rezervaci je neaktivní"] },
+        { "id": "UC4-K3", "title": "Vrácení před vyzvednutím nejde odeslat",
+          "scenario": ["Zadej vrácení dřív než vyzvednutí", "Zobrazí se chyba", "Tlačítko Odeslat rezervaci je neaktivní"] },
+        { "id": "UC4-K4", "title": "Platný termín ukáže, že je auto dostupné, a odhad ceny podle ceníku",
+          "scenario": ["Zadej pondělí 9:00 – úterý 12:00 (27 hodin)", "Zobrazí se Termín je dostupný", "Odhad ceny = 1 × cena za den + 3 × cena za hodinu"] },
+        { "id": "UC4-K5", "title": "Odeslaná rezervace se uloží jako Čeká na schválení se spočítanou cenou a platbou",
+          "scenario": ["Odešli platnou rezervaci s platbou Hotově", "Zobrazí se potvrzení o vytvoření", "V Moje rezervace je rezervace se stavem Čeká na schválení, cenou a platbou Hotově"] },
+        { "id": "UC4-K6", "title": "Platba kartou vyžaduje platné údaje karty (prošlá karta odeslat nejde)",
+          "scenario": ["Zvol platbu Kartou", "Zadej kartu s platností 01/20", "Tlačítko Odeslat je neaktivní; s platností do budoucna se aktivuje"] }
+      ]
+    },
+    {
+      "id": "UC4a",
+      "name": "Kontrola dostupnosti",
+      "criteria": [
+        { "id": "UC4a-K1", "title": "Termín překrývající potvrzenou rezervaci je obsazený a nejde odeslat",
+          "scenario": ["Auto má potvrzenou rezervaci v pondělí 9–17", "Jiný zákazník zadá pondělí 10–12 stejného auta", "Zobrazí se, že auto je v termínu obsazené, odeslat nejde"] },
+        { "id": "UC4a-K2", "title": "Rezervace čekající na schválení termín neblokuje",
+          "scenario": ["Auto má jen nepotvrzenou rezervaci (DRAFT) v pondělí 9–17", "Jiný zákazník zadá stejný termín", "Termín je dostupný"] },
+        { "id": "UC4a-K3", "title": "Navazující termín je dostupný",
+          "scenario": ["Auto má potvrzenou rezervaci pondělí 9–12", "Jiný zákazník zadá pondělí 12–15", "Termín je dostupný"] }
+      ]
+    },
+    {
+      "id": "UC5",
+      "name": "Zrušení rezervace",
+      "criteria": [
+        { "id": "UC5-K1", "title": "Zákazník zruší svou čekající rezervaci",
+          "scenario": ["Zákazník má rezervaci Čeká na schválení", "V Moje rezervace klikne Zrušit a potvrdí", "Stav je Zrušena"] },
+        { "id": "UC5-K2", "title": "Potvrzenou rezervaci jde zrušit před začátkem půjčení",
+          "scenario": ["Zákazník má potvrzenou rezervaci v budoucnu", "Klikne Zrušit a potvrdí", "Stav je Zrušena"] },
+        { "id": "UC5-K3", "title": "Po začátku půjčení rezervaci zrušit nejde",
+          "scenario": ["Zákazník má potvrzenou rezervaci, jejíž začátek už nastal", "V Moje rezervace u ní chybí tlačítko Zrušit", "Server zrušení odmítne (409)"] },
+        { "id": "UC5-K4", "title": "Zákazník nemůže zrušit cizí rezervaci",
+          "scenario": ["Zákazník A má rezervaci", "Zákazník B pošle požadavek na její zrušení", "Server odpoví 403 a rezervace zůstane beze změny"] },
+        { "id": "UC5-K5", "title": "Admin může zrušit rezervaci kteréhokoli zákazníka",
+          "scenario": ["Zákazník má čekající rezervaci", "Admin ve Všechny rezervace klikne Zrušit a potvrdí", "Stav je Zrušena"] }
+      ]
+    },
+    {
+      "id": "UC6",
+      "name": "Moje rezervace",
+      "criteria": [
+        { "id": "UC6-K1", "title": "Zákazník vidí jen své rezervace",
+          "scenario": ["Zákazníci A a B mají každý jednu rezervaci", "A otevře Moje rezervace", "Vidí jen svou rezervaci, ne rezervaci B"] },
+        { "id": "UC6-K2", "title": "U rezervace je vidět auto, termín, cena, platba a stav",
+          "scenario": ["Zákazník otevře Moje rezervace", "Položka obsahuje název auta, datum vyzvednutí a vrácení, cenu v Kč, způsob platby a stav"] },
+        { "id": "UC6-K3", "title": "Nepřihlášený se na Moje rezervace nedostane",
+          "scenario": ["Bez přihlášení otevři adresu /my-reservations", "Aplikace přesměruje na Přihlášení"] }
+      ]
+    },
+    {
+      "id": "UC7",
+      "name": "Kontakt na podporu",
+      "criteria": [
+        { "id": "UC7-K1", "title": "Tlačítko Podpora je na každé stránce",
+          "scenario": ["Projdi úvodní stránku, přihlášení a Moje rezervace", "Na každé je vpravo dole tlačítko Podpora"] },
+        { "id": "UC7-K2", "title": "Panel podpory ukáže telefon a e-mail jako odkazy tel: a mailto:",
+          "scenario": ["Klikni na Podpora", "Otevře se panel s telefonem (tel:) a e-mailem (mailto:)", "Tlačítko Zavřít panel skryje"] }
+      ]
+    },
+    {
+      "id": "UC8",
+      "name": "Potvrzení rezervace (admin)",
+      "criteria": [
+        { "id": "UC8-K1", "title": "Admin potvrdí čekající rezervaci a zákazník ji vidí jako potvrzenou",
+          "scenario": ["Zákazník vytvoří rezervaci", "Admin ve Všechny rezervace klikne Potvrdit", "Stav je Potvrzena u admina i v Moje rezervace zákazníka"] },
+        { "id": "UC8-K2", "title": "Zákazník rezervaci potvrdit nemůže",
+          "scenario": ["Zákazník v Moje rezervace nemá tlačítko Potvrdit", "Požadavek zákazníka na potvrzení server odmítne (403)"] },
+        { "id": "UC8-K3", "title": "Když je termín mezitím potvrzený jiné rezervaci, potvrzení se odmítne",
+          "scenario": ["Dva zákazníci mají čekající rezervace na stejný termín a auto", "Admin potvrdí první", "Při potvrzení druhé se zobrazí chyba a zůstane Čeká na schválení"] },
+        { "id": "UC8-K4", "title": "Již potvrzenou rezervaci nejde potvrdit znovu",
+          "scenario": ["Rezervace je potvrzená", "U admina už nemá tlačítko Potvrdit", "Server druhé potvrzení odmítne (409)"] }
+      ]
+    },
+    {
+      "id": "UC8a",
+      "name": "Odeslání notifikace",
+      "criteria": [
+        { "id": "UC8a-K1", "title": "Po potvrzení se zákazníkovi odešle notifikace",
+          "scenario": ["Admin potvrdí rezervaci zákazníka", "V logu serveru je záznam o notifikaci s e-mailem zákazníka"] }
+      ]
+    },
+    {
+      "id": "UC9",
+      "name": "Správa vozového parku (admin)",
+      "criteria": [
+        { "id": "UC9-K1", "title": "Admin přidá auto a to se objeví v nabídce",
+          "scenario": ["Admin ve Vozový park klikne Přidat auto", "Vyplní značku, model, SPZ, ceny a uloží", "Auto je v tabulce i v nabídce aut"] },
+        { "id": "UC9-K2", "title": "Admin upraví cenu auta a nová cena se zobrazí v nabídce",
+          "scenario": ["Admin u auta klikne Upravit", "Změní cenu za den a uloží", "V nabídce je nová cena"] },
+        { "id": "UC9-K3", "title": "Admin smaže auto a s ním zmizí i jeho rezervace",
+          "scenario": ["Auto má rezervaci zákazníka", "Admin klikne Smazat a potvrdí", "Auto zmizí z nabídky a rezervace z Moje rezervace zákazníka"] },
+        { "id": "UC9-K4", "title": "Auto s neexistující pobočkou nejde uložit",
+          "scenario": ["Admin pošle nové auto s neexistující pobočkou", "Server odpoví 404 a auto nevznikne"] },
+        { "id": "UC9-K5", "title": "Zákazník nemá přístup ke správě vozového parku",
+          "scenario": ["Zákazník nevidí záložku Vozový park", "Adresa /admin/fleet ho vrátí na úvodní stránku", "Server přidání auta zákazníkem odmítne (403)"] }
+      ]
+    },
+    {
+      "id": "UC10",
+      "name": "Všechny rezervace (admin)",
+      "criteria": [
+        { "id": "UC10-K1", "title": "Admin vidí rezervace všech zákazníků i s jejich jménem a e-mailem",
+          "scenario": ["Dva různí zákazníci mají rezervace", "Admin otevře Všechny rezervace", "Vidí obě rezervace se jménem a e-mailem zákazníka"] },
+        { "id": "UC10-K2", "title": "Zákazník se na Všechny rezervace nedostane",
+          "scenario": ["Zákazník nevidí záložku Všechny rezervace", "Adresa /admin/reservations ho vrátí na úvodní stránku", "Server seznam všech rezervací zákazníkovi odmítne (403)"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "carrental-ai-acceptance-tests",
+  "private": true,
+  "description": "Acceptance tests of the AI-generated CarRentalVSB, one test per acceptance criterion of every use case (criteria.json)",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "report": "node scripts/report.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.0.0"
+  }
+}
