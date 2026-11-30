@@ -250,6 +250,47 @@ def test_admin_completes_started_rental_and_frees_the_slot(client, customer_head
     assert later.status_code == 201
 
 
+def test_overdue_rental_keeps_blocking_the_car_until_returned(client, customer_headers,
+                                                             other_headers, admin_headers,
+                                                             car, clock):
+    """Bug #22: the rental period is over but the car was not returned yet."""
+    rid = _create_and_confirm(client, customer_headers, admin_headers, car.id)  # ends Wed 10:00
+    clock.now = datetime(2030, 1, 10, 7, 0)  # Thursday, car still not returned
+    mine = client.get("/reservations/me", headers=customer_headers).json()
+    assert mine[0]["overdue"] is True
+    assert mine[0]["status"] == "CONFIRMED"
+    # a later period is blocked too - the car is not at the branch
+    url = f"/cars/{car.id}/availability?start_date=2030-01-14T09:00&end_date=2030-01-14T12:00"
+    assert client.get(url).json()["available"] is False
+    later = _create(client, other_headers, car.id, start="2030-01-14T09:00",
+                    end="2030-01-14T12:00")
+    assert later.status_code == 409
+    # once the admin marks the car as returned it is free again
+    assert client.post(f"/reservations/{rid}/complete", headers=admin_headers).status_code == 200
+    assert client.get(url).json()["available"] is True
+    assert _create(client, other_headers, car.id, start="2030-01-14T09:00",
+                   end="2030-01-14T12:00").status_code == 201
+
+
+def test_running_rental_is_not_overdue(client, customer_headers, admin_headers, car, clock):
+    _create_and_confirm(client, customer_headers, admin_headers, car.id)
+    clock.now = datetime(2030, 1, 8, 9, 0)  # in the middle of the rental
+    reservation = client.get("/reservations/me", headers=customer_headers).json()[0]
+    assert reservation["rental_started"] is True
+    assert reservation["overdue"] is False
+    url = f"/cars/{car.id}/availability?start_date=2030-01-14T09:00&end_date=2030-01-14T12:00"
+    assert client.get(url).json()["available"] is True
+
+
+def test_overdue_draft_does_not_block_the_car(client, customer_headers, other_headers, car, clock):
+    _create(client, customer_headers, car.id)  # never confirmed
+    clock.now = datetime(2030, 1, 10, 7, 0)
+    mine = client.get("/reservations/me", headers=customer_headers).json()
+    assert mine[0]["overdue"] is False
+    assert _create(client, other_headers, car.id, start="2030-01-14T09:00",
+                   end="2030-01-14T12:00").status_code == 201
+
+
 def test_cannot_complete_before_pickup_or_twice(client, customer_headers, admin_headers,
                                                 car, clock):
     rid = _create_and_confirm(client, customer_headers, admin_headers, car.id)

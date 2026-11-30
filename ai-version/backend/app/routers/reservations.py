@@ -26,6 +26,7 @@ def to_out(reservation: Reservation, now: datetime) -> ReservationOut:
         payment_method=reservation.payment_method,
         created_at=reservation.created_at,
         rental_started=reservation.rental_started(now),
+        overdue=reservation.overdue(now),
         paid_at=reservation.payment.paid_at if reservation.payment else None,
         car=CarSummary.model_validate(reservation.car),
         user=UserOut.model_validate(reservation.user),

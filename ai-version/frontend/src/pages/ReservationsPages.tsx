@@ -12,27 +12,35 @@ function useReservations(load: () => Promise<Reservation[]>) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const reload = useCallback(() => {
-    load()
-      .then((list) => {
-        setItems(list);
-        setError(null);
-      })
-      .catch((e: Error) => setError(e.message));
-  }, [load]);
+  const reload = useCallback(
+    () =>
+      load()
+        .then((list) => {
+          setItems(list);
+          return null;
+        })
+        .catch((e: Error) => e.message),
+    [load],
+  );
 
-  useEffect(reload, [reload]);
+  useEffect(() => {
+    void reload().then(setError);
+  }, [reload]);
 
+  // The list is reloaded after every action (another admin may have changed it), and only
+  // then the result is shown - so a refused action keeps its error message (bug #21).
   const run = async (action: () => Promise<Reservation>, okText: string) => {
     setNotice(null);
     setError(null);
+    let failure: string | null = null;
     try {
       await action();
-      setNotice(okText);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Akce selhala');
+      failure = e instanceof Error ? e.message : 'Akce selhala';
     }
-    reload();
+    const loadError = await reload();
+    setNotice(failure ? null : okText);
+    setError(failure ?? loadError);
   };
 
   return { items, error, notice, run };
@@ -70,7 +78,7 @@ export function MyReservationsPage() {
               </div>
             </div>
             <div className="actions">
-              <StatusBadge status={r.status} started={r.rental_started} />
+              <StatusBadge status={r.status} started={r.rental_started} overdue={r.overdue} />
               {canCancel(r) && (
                 <button className="danger" onClick={() => cancel(r)}>
                   Zrušit
@@ -122,7 +130,7 @@ export function AllReservationsPage() {
             </thead>
             <tbody>
               {items.map((r) => (
-                <tr key={r.id}>
+                <tr key={r.id} className={r.overdue ? 'row-overdue' : undefined}>
                   <td>{r.id}</td>
                   <td>
                     {r.car.brand} {r.car.model}
@@ -143,7 +151,7 @@ export function AllReservationsPage() {
                     {r.paid_at && <div className="muted small">zaplaceno {formatDate(r.paid_at)}</div>}
                   </td>
                   <td>
-                    <StatusBadge status={r.status} started={r.rental_started} />
+                    <StatusBadge status={r.status} started={r.rental_started} overdue={r.overdue} />
                   </td>
                   <td className="actions">
                     {r.status === 'DRAFT' && <button onClick={() => confirm(r)}>Potvrdit</button>}

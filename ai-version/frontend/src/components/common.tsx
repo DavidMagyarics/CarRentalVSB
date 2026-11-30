@@ -38,11 +38,20 @@ const STATUS_LABEL: Record<ReservationStatus, string> = {
   COMPLETED: 'Auto vráceno',
 };
 
-export function StatusBadge({ status, started }: { status: ReservationStatus; started?: boolean }) {
+export function StatusBadge({
+  status,
+  started,
+  overdue,
+}: {
+  status: ReservationStatus;
+  started?: boolean;
+  overdue?: boolean;
+}) {
+  const late = status === 'CONFIRMED' && overdue;
   return (
-    <span className={`badge badge-${status.toLowerCase()}`}>
+    <span className={`badge badge-${late ? 'overdue' : status.toLowerCase()}`}>
       {STATUS_LABEL[status]}
-      {status === 'CONFIRMED' && started ? ' · probíhá' : ''}
+      {late ? ' · po termínu' : status === 'CONFIRMED' && started ? ' · probíhá' : ''}
     </span>
   );
 }

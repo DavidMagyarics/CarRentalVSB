@@ -198,6 +198,12 @@ class Reservation(Base):
         now = now or datetime.now()
         return self.status == ReservationStatus.CONFIRMED and now >= self.start_date
 
+    def overdue(self, now: datetime | None = None) -> bool:
+        """True in the "Overdue" sub-state of CONFIRMED: the rental period is over but
+        the admin has not marked the car as returned yet, so it still blocks the car."""
+        now = now or datetime.now()
+        return self.status == ReservationStatus.CONFIRMED and now >= self.end_date
+
 
 class Payment(Base):
     """A received payment for a reservation (version 2.0, PAYMENT in the target ER model).
